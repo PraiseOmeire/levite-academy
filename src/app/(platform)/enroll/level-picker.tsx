@@ -7,7 +7,7 @@ export type LevelOption = { slug: string; name: string; durationMonths: number; 
 export type GenreOption = { slug: string; name: string };
 
 export const choiceCard =
-  "flex cursor-pointer flex-col gap-1 rounded-xl border border-zinc-200 p-4 has-[:checked]:border-zinc-950 has-[:checked]:ring-2 has-[:checked]:ring-zinc-950/10 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 dark:border-zinc-800 dark:has-[:checked]:border-white";
+  "flex cursor-pointer flex-col gap-1 rounded-xl border border-zinc-200 p-4 has-[:checked]:border-brand-600 has-[:checked]:ring-2 has-[:checked]:ring-brand-600/15 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 dark:border-zinc-800 dark:has-[:checked]:border-brand-400";
 
 export function ErrorText({ message }: { message?: string }) {
   return message ? <p className="text-sm text-red-600 dark:text-red-400">{message}</p> : null;
@@ -79,7 +79,7 @@ export function LevelPicker({
             {genres.map((g) => (
               <label
                 key={g.slug}
-                className="cursor-pointer rounded-full border border-zinc-300 px-4 py-1.5 text-sm has-[:checked]:border-zinc-950 has-[:checked]:bg-zinc-950 has-[:checked]:text-white dark:border-zinc-700 dark:has-[:checked]:border-white dark:has-[:checked]:bg-white dark:has-[:checked]:text-zinc-950"
+                className="cursor-pointer rounded-full border border-zinc-300 px-4 py-1.5 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white dark:border-zinc-700 dark:has-[:checked]:border-brand-400 dark:has-[:checked]:bg-brand-500"
               >
                 <input
                   type="checkbox"

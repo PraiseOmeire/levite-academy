@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
-import { getEnrollments, getProfile } from "@/lib/data/student";
+import { getCompletedCounts, getEnrollments, getProfile } from "@/lib/data/student";
 import {
   INSTRUMENTS,
   LESSONS_PER_WEEK,
@@ -33,7 +33,11 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   const user = await requireUser();
-  const [profile, enrollments] = await Promise.all([getProfile(user.id), getEnrollments(user.id)]);
+  const [profile, enrollments, completedCounts] = await Promise.all([
+    getProfile(user.id),
+    getEnrollments(user.id),
+    getCompletedCounts(user.id),
+  ]);
   if (!profile) redirect("/onboarding");
   if (enrollments.length === 0) redirect("/enroll");
 
@@ -51,6 +55,8 @@ async function Dashboard() {
         {enrollments.map((e) => {
           const status = STATUS_LABEL[e.status];
           const total = plannedLessonCount(e.level.durationMonths);
+          const done = completedCounts.get(e.id) ?? 0;
+          const percent = Math.round((done / total) * 100);
           return (
             <li key={e.id} className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -61,11 +67,13 @@ async function Dashboard() {
               </div>
               <div className="mt-4">
                 <div className="mb-1 flex justify-between text-sm text-zinc-600 dark:text-zinc-400">
-                  <span>Lesson 0 of {total}</span>
-                  <span>0%</span>
+                  <span>
+                    Lesson {Math.min(done + 1, total)} of {total}
+                  </span>
+                  <span>{percent}%</span>
                 </div>
                 <div className="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800">
-                  <div className="h-2 w-0 rounded-full bg-zinc-950 dark:bg-white" />
+                  <div className="h-2 rounded-full bg-brand-600 dark:bg-brand-400" style={{ width: `${percent}%` }} />
                 </div>
                 <p className="mt-2 text-xs text-zinc-500">
                   {durationLabel(e.level.durationMonths)} at {LESSONS_PER_WEEK} new lessons a week
@@ -78,9 +86,19 @@ async function Dashboard() {
                   </p>
                   <Link
                     href={`/subscribe/${e.id}`}
-                    className="rounded-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-950"
+                    className="rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-2 text-sm font-medium text-white"
                   >
                     Review plan &amp; subscribe
+                  </Link>
+                </div>
+              )}
+              {e.status !== "pending_payment" && (
+                <div className="mt-4 flex justify-end border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                  <Link
+                    href={`/learn/${e.id}`}
+                    className="rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-2 text-sm font-medium text-white"
+                  >
+                    {e.status === "active" ? "Continue learning" : "View course"}
                   </Link>
                 </div>
               )}

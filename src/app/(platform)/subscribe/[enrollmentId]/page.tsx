@@ -90,7 +90,7 @@ async function PlanSummary({ enrollmentId }: { enrollmentId: string }) {
         <button
           type="button"
           disabled
-          className="rounded-full bg-zinc-950 px-5 py-3 font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-950"
+          className="rounded-full bg-brand-600 hover:bg-brand-700 px-5 py-3 font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           Subscribe for {price} / month
         </button>

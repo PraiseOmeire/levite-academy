@@ -22,6 +22,13 @@
       "when": 1795698555743,
       "tag": "0002_optional_next_of_kin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795788311810,
+      "tag": "0003_course_content",
+      "breakpoints": true
     }
   ]
 }

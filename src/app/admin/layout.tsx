@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LogoMark } from "@/components/logo";
 import { RequireRole } from "@/components/require-role";
 import { UserMenu } from "@/components/user-menu";
 
@@ -17,8 +18,11 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="flex flex-1 flex-col">
       <header className="border-b border-zinc-200 dark:border-zinc-800">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <span className="font-semibold">Admin</span>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <Link href="/admin" className="flex items-center gap-2" aria-label="Admin home">
+              <LogoMark className="h-8 w-8" />
+              <span className="font-semibold">Admin</span>
+            </Link>
             {NAV.map((item) => (
               <Link
                 key={item.href}

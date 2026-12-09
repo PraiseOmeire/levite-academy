@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * Brand: "Forest & Gold" (chosen). Deep forest green for calm and craft, warm gold for the
+ * stage-light accents, on a soft cream paper background. "ink" is the near-black forest
+ * used for dramatic sections.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f0;
+  --foreground: #12201a;
+  interpolate-size: allow-keywords; /* lets <details> animate open/closed where supported */
 }
 
 @theme inline {
@@ -10,17 +16,208 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+}
+
+@theme {
+  --color-brand-50: #effaf4;
+  --color-brand-100: #d8f3e3;
+  --color-brand-200: #b3e6ca;
+  --color-brand-300: #80d2a9;
+  --color-brand-400: #4bb784;
+  --color-brand-500: #289b69;
+  --color-brand-600: #1a7d55;
+  --color-brand-700: #166446;
+  --color-brand-800: #145039;
+  --color-brand-900: #124230;
+  --color-brand-950: #08251b;
+
+  --color-accent-50: #fff9eb;
+  --color-accent-100: #ffefc6;
+  --color-accent-200: #ffdd88;
+  --color-accent-300: #ffc84a;
+  --color-accent-400: #ffb320;
+  --color-accent-500: #f99107;
+  --color-accent-600: #dd6a02;
+  --color-accent-700: #b74806;
+
+  --color-cream-50: #faf7f0;
+  --color-cream-100: #f3ede0;
+  --color-cream-200: #e7dfcf;
+
+  --color-ink-900: #10241c;
+  --color-ink-950: #0a1913;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-spin-slow: spin 28s linear infinite;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0a1913;
+    --foreground: #ecf1ed;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Motion                                                                     */
+/* ------------------------------------------------------------------------- */
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Hero entrance, staggered with --d (delay). */
+.enter {
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Stave lines that draw themselves in. */
+.draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  animation-delay: var(--d, 0.2s);
+}
+
+/*
+ * Scroll reveal. Elements are hidden only once JavaScript has marked the page
+ * (html.reveal-ready, set before paint), so content is always visible without JS.
+ */
+html.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0s);
+}
+html.reveal-ready .reveal[data-reveal="left"] {
+  transform: translateX(-40px);
+}
+html.reveal-ready .reveal[data-reveal="right"] {
+  transform: translateX(40px);
+}
+html.reveal-ready .reveal[data-reveal="scale"] {
+  transform: scale(0.94);
+}
+html.reveal-ready .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* A gold hairline that grows across when revealed. */
+html.reveal-ready .reveal-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1);
+  transition-delay: var(--d, 0.2s);
+}
+html.reveal-ready .reveal-line.is-visible {
+  transform: scaleX(1);
+}
+
+/* Gentle parallax on scroll where the browser supports scroll-driven animations. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-slow {
+      animation: parallax-slow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    @keyframes parallax-slow {
+      to {
+        transform: translateY(70px);
+      }
+    }
+  }
+}
+
+/* Smooth FAQ open/close where supported. */
+.faq details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    content-visibility 0.45s allow-discrete;
+}
+.faq details[open]::details-content {
+  block-size: auto;
+}
+
+/* Film-grain texture for dark sections. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .enter,
+  .draw-line,
+  .animate-marquee,
+  .animate-float,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+  .draw-line {
+    stroke-dashoffset: 0;
+  }
+  html.reveal-ready .reveal,
+  html.reveal-ready .reveal-line {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

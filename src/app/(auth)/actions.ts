@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form";
 import { auth } from "@/lib/auth";
+import { ensureOwnerAdmin } from "@/lib/auth/admins";
 import { fieldErrorsFrom, formValues, phoneSchema } from "@/lib/validation";
 
 const registerSchema = z
@@ -39,6 +40,8 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     console.error("register failed", error);
     return { message: "We couldn't create your account. Please try again.", values };
   }
+  // Owner admins (ADMIN_EMAILS) skip student onboarding.
+  if (await ensureOwnerAdmin(email)) redirect("/admin");
   redirect("/onboarding");
 }
 
@@ -48,9 +51,10 @@ const loginSchema = z.object({
   next: z.string().optional(),
 });
 
-/** Only allow redirects back into this site. */
-function safeNext(next: string | undefined) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+/** Only allow redirects back into this site; otherwise staff go to /admin, students to /dashboard. */
+function safeNext(next: string | undefined, isStaff: boolean) {
+  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
+  return isStaff ? "/admin" : "/dashboard";
 }
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -59,8 +63,10 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), values };
 
   const { email, password, next } = parsed.data;
+  let role = "student";
   try {
-    await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
+    const result = await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
+    role = String((result.user as { role?: string }).role ?? "student");
   } catch (error) {
     if (isAPIError(error)) {
       return { message: "Incorrect email or password.", values };
@@ -68,7 +74,8 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     console.error("login failed", error);
     return { message: "We couldn't log you in. Please try again.", values };
   }
-  redirect(safeNext(next));
+  const ownerAdmin = await ensureOwnerAdmin(email);
+  redirect(safeNext(next, ownerAdmin || role === "admin" || role === "instructor"));
 }
 
 export async function logout() {

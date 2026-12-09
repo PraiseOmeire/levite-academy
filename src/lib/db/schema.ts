@@ -184,6 +184,78 @@ export const enrollment = pgTable(
   ],
 );
 
+/* -------------------------------------------------------------------------- */
+/* Course content: Instrument → Level → Module → Lesson → Assignment          */
+/* -------------------------------------------------------------------------- */
+
+export const courseModule = pgTable(
+  "module",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    instrumentId: uuid("instrument_id")
+      .notNull()
+      .references(() => instrument.id, { onDelete: "cascade" }),
+    levelId: uuid("level_id")
+      .notNull()
+      .references(() => level.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index("module_course_idx").on(t.instrumentId, t.levelId, t.sortOrder)],
+);
+
+export const lesson = pgTable(
+  "lesson",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    moduleId: uuid("module_id")
+      .notNull()
+      .references(() => courseModule.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    sortOrder: integer("sort_order").notNull().default(0),
+    /** Video provider id (Cloudflare Stream uid or R2 key); null until uploaded. */
+    videoRef: text("video_ref"),
+    durationSeconds: integer("duration_seconds"),
+    /** Only published lessons are shown to students. */
+    isPublished: boolean("is_published").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [index("lesson_module_idx").on(t.moduleId, t.sortOrder)],
+);
+
+/** One assignment per lesson. */
+export const assignment = pgTable("assignment", {
+  lessonId: uuid("lesson_id")
+    .primaryKey()
+    .references(() => lesson.id, { onDelete: "cascade" }),
+  instructions: text("instructions").notNull().default(""),
+  /** Optional PDF (R2 key) and instruction video (provider id), added once storage is set up. */
+  attachmentRef: text("attachment_ref"),
+  instructionVideoRef: text("instruction_video_ref"),
+  ...timestamps,
+});
+
+/** A student's progress on one lesson. A row exists once the lesson is unlocked. */
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    enrollmentId: uuid("enrollment_id")
+      .notNull()
+      .references(() => enrollment.id, { onDelete: "cascade" }),
+    lessonId: uuid("lesson_id")
+      .notNull()
+      .references(() => lesson.id, { onDelete: "cascade" }),
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Furthest point reached by actually playing (not seeking). */
+    maxWatchedSeconds: integer("max_watched_seconds").notNull().default(0),
+    /** Set when the instructor approves the assignment. */
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.enrollmentId, t.lessonId] })],
+);
+
 export const enrollmentGenre = pgTable(
   "enrollment_genre",
   {

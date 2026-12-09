@@ -179,7 +179,9 @@ Authorization is enforced **on the server** (in data access functions and server
 
 1. **Foundation** ✅: database, auth, roles, sign-up, onboarding (profile, instrument, level, genres)
    - *Deferred:* profile photo upload (needs R2, phase 2) · email verification and password reset (need Resend, phase 5) · editing the profile after onboarding · the free level-switch flow (needs a paid period, phase 4)
-2. **Content:** admin builds modules and lessons and uploads to Stream; students watch, with >50% tracking
+2. **Content** (partly done): admin builds modules and lessons and uploads to Stream; students watch, with >50% tracking
+   - ✅ Admin course builder (modules, lessons, assignment instructions, publish, reorder) · student course page with lesson states · lesson lock · unlock rules engine (`src/lib/domain/progression.ts`, tested) including the weekly limit and expiry lock
+   - ⏳ Waiting on video storage: video upload, protected player, >50% watch tracking, profile photo upload
 3. **Assignments:** submission upload, instructor queue, approve/reject + feedback, unlocking, weekly limit, overdue-review bonus days
 4. **Payments:** Paystack plans, checkout, webhooks, auto-renew toggle, access control
 5. **Admin insights:** registrations per week/month, progress, expiring subscriptions, reminder emails (3 days before, on expiry)

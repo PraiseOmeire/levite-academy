@@ -18,7 +18,11 @@ Online music school: monthly subscriptions per instrument, video lessons, and in
    DATABASE_URL=postgresql://...        # Neon connection string (pooled)
    BETTER_AUTH_SECRET=...               # any long random string
    BETTER_AUTH_URL=http://localhost:3000
+   ADMIN_EMAILS=you@example.com         # owner admins (comma-separated)
    ```
+
+   Anyone who signs up or logs in with an `ADMIN_EMAILS` address becomes an admin automatically.
+   Everyone else signs up as a student; admins can change roles under **Admin → Students → (person) → Account type**.
 
 3. Create the database tables and seed instruments, levels and genres:
 
@@ -40,11 +44,13 @@ Online music school: monthly subscriptions per instrument, video lessons, and in
 | `npm run dev` | Start the development server |
 | `npm run build` | Production build (also type-checks) |
 | `npm run lint` | Lint the code |
+| `npm test` | Run the automated tests (lesson unlock rules) |
 | `npm run db:generate` | Create a migration after editing `src/lib/db/schema.ts` |
 | `npm run db:migrate` | Apply pending migrations to the database |
 | `npm run db:seed` | Insert/update instruments, levels and genres (safe to re-run) |
 | `npm run db:studio` | Browse the database in Drizzle Studio |
 | `npm run make-admin -- <email> [role]` | Give a registered user the `admin` (default), `instructor` or `student` role |
+| `npm run dev:student -- <command> <email> …` | **Testing only.** Stands in for payments and reviews: `activate` (subscription on), `approve` (approve the open lesson), `age <days>` (move progress into the past), `reset` |
 
 ## Project layout
 

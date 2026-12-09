@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
 
@@ -42,14 +42,29 @@ export async function getEnrollmentGenreSlugs(enrollmentId: string) {
   return rows.map((r) => r.slug);
 }
 
+/** Approved-lesson counts per enrollment for this user. */
+export async function getCompletedCounts(userId: string) {
+  const rows = await db
+    .select({
+      enrollmentId: schema.lessonProgress.enrollmentId,
+      completed: count(schema.lessonProgress.completedAt),
+    })
+    .from(schema.lessonProgress)
+    .innerJoin(schema.enrollment, eq(schema.lessonProgress.enrollmentId, schema.enrollment.id))
+    .where(eq(schema.enrollment.userId, userId))
+    .groupBy(schema.lessonProgress.enrollmentId);
+  return new Map(rows.map((r) => [r.enrollmentId, r.completed]));
+}
+
 function enrollmentQuery() {
   return db
     .select({
       id: schema.enrollment.id,
       status: schema.enrollment.status,
       createdAt: schema.enrollment.createdAt,
-      instrument: { slug: schema.instrument.slug, name: schema.instrument.name },
+      instrument: { id: schema.instrument.id, slug: schema.instrument.slug, name: schema.instrument.name },
       level: {
+        id: schema.level.id,
         slug: schema.level.slug,
         name: schema.level.name,
         durationMonths: schema.level.durationMonths,

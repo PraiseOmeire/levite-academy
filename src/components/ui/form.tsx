@@ -42,7 +42,7 @@ export function Button({ className = "", ...props }: ComponentProps<"button">) {
   return (
     <button
       {...props}
-      className={`rounded-full bg-zinc-950 px-5 py-2.5 font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 ${className}`}
+      className={`rounded-full bg-brand-600 hover:bg-brand-700 px-5 py-2.5 font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     />
   );
 }
@@ -62,6 +62,8 @@ export function FormError({ message }: { message?: string }) {
 /** Field-level errors keyed by input name, plus a form-level message. */
 export type FormState = {
   message?: string;
+  /** Set by actions that stay on the page after a successful save. */
+  saved?: boolean;
   fieldErrors?: Record<string, string | undefined>;
   values?: Record<string, string>;
 };
