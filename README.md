@@ -19,7 +19,7 @@ Online music school: monthly subscriptions per instrument, video lessons, and in
    BETTER_AUTH_SECRET=...               # any long random string
    BETTER_AUTH_URL=http://localhost:3000
    ADMIN_EMAILS=you@example.com         # owners → super admins (comma-separated)
-   ADMIN_PATH=backstage-xxxxxxxx        # secret address of the admin area
+   # ADMIN_PATH=backstage               # optional: move the admin area elsewhere
    ```
 
    **Roles:** student · instructor · admin · super admin. Anyone who signs up or logs in with an
@@ -27,8 +27,9 @@ Online music school: monthly subscriptions per instrument, video lessons, and in
    adds staff under **Admins** (the person must have signed up first) and can delete students.
    Admins see the whole dashboard but can't add or remove admins.
 
-   **Admin address:** the admin area is at `/<ADMIN_PATH>`. `/admin` and the secret address return a
-   plain 404 to anyone who isn't staff (including signed-out visitors). Without `ADMIN_PATH` it falls back to `/admin`.
+   **Admin address:** the admin area is at **`/backstage`**. Signed-out visitors see a staff-only login
+   (no sign-up; student accounts are refused before a session is created). Signed-in students are sent
+   to the homepage. `/admin` returns a plain 404.
 
 3. Create the database tables and seed instruments, levels and genres:
 

@@ -1,16 +1,16 @@
 /**
- * The admin area lives at a secret address set by ADMIN_PATH (e.g. "backstage-x7k2"),
- * so it can't be found by guessing /admin. Internally the pages live in src/app/admin;
- * src/proxy.ts rewrites the secret address to them and makes /admin itself a 404.
- *
- * Without ADMIN_PATH, the area stays at /admin (still a 404 for non-staff).
+ * The admin area lives at /backstage (pages are in src/app/admin; src/proxy.ts rewrites
+ * /backstage to them and makes /admin itself a 404). The optional ADMIN_PATH setting can
+ * move it somewhere else later without code changes.
  */
+const DEFAULT_SLUG = "backstage";
+
 export function adminSlug(): string {
   const raw = (process.env.ADMIN_PATH ?? "").trim().replace(/^\/+|\/+$/g, "");
-  return /^[A-Za-z0-9_-]{3,64}$/.test(raw) ? raw : "admin";
+  return /^[A-Za-z0-9_-]{3,64}$/.test(raw) ? raw : DEFAULT_SLUG;
 }
 
-/** Public URL for an admin page: adminHref("/students") -> "/<secret>/students". */
+/** Public URL for an admin page: adminHref("/students") -> "/backstage/students". */
 export function adminHref(path = ""): string {
   return `/${adminSlug()}${path}`;
 }

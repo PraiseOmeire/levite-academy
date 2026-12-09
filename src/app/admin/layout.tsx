@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { LogoMark } from "@/components/logo";
 import { UserMenu } from "@/components/user-menu";
@@ -7,6 +7,7 @@ import { adminHref } from "@/lib/admin-path";
 import { ensureOwnerAdmin } from "@/lib/auth/admins";
 import { getSession } from "@/lib/auth/session";
 import { isStaffRole } from "@/lib/domain/constants";
+import { StaffLogin } from "./staff-login";
 
 const NAV = [
   { path: "", label: "Overview" },
@@ -18,17 +19,18 @@ const NAV = [
 ] as const;
 
 /**
- * Staff only. Everyone else, signed in or not, gets a plain 404 so the admin area's
- * existence isn't revealed. Nothing (not even the menu) renders before this check.
+ * Staff only, checked before anything (even the menu) renders:
+ * - signed out → the staff-only login form (no sign-up)
+ * - signed in but not staff → back to the homepage
  */
 async function StaffGate({ children }: { children: ReactNode }) {
   const session = await getSession();
-  if (!session) notFound();
+  if (!session) return <StaffLogin />;
   // Owner emails are upgraded to super admin even on an existing session.
   if (session.user.role !== "super_admin" && (await ensureOwnerAdmin(session.user.email))) {
     session.user.role = "super_admin";
   }
-  if (!isStaffRole(session.user.role)) notFound();
+  if (!isStaffRole(session.user.role)) redirect("/");
 
   return (
     <div className="flex flex-1 flex-col">

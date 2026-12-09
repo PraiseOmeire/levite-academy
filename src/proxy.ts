@@ -20,10 +20,10 @@ export function proxy(request: NextRequest) {
   const hasSession = Boolean(getSessionCookie(request));
   const slug = adminSlug();
 
-  // Admin area: only reachable at the secret address, and only with a session.
+  // Admin area: only reachable at /backstage (the admin layout shows a staff-only login
+  // to signed-out visitors and sends non-staff home). /admin itself looks like any missing page.
   if (slug !== "admin" && startsWith(pathname, "/admin")) return notFound(request);
   if (startsWith(pathname, `/${slug}`)) {
-    if (!hasSession) return notFound(request);
     if (slug === "admin") return NextResponse.next();
     const internal = new URL(`/admin${pathname.slice(slug.length + 1)}${search}`, request.url);
     return NextResponse.rewrite(internal);
