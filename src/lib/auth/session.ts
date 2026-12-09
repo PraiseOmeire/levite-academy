@@ -21,9 +21,14 @@ export async function requireUser() {
   return session.user;
 }
 
-/** The signed-in user if they have one of the roles; students are sent to their dashboard. */
+/**
+ * The signed-in user if they have one of the roles (a super admin also satisfies "admin");
+ * others are sent to their dashboard.
+ */
 export async function requireRole(...roles: Role[]) {
   const user = await requireUser();
-  if (!roles.includes(user.role as Role)) redirect("/dashboard");
+  const role = user.role as Role;
+  const allowed = roles.includes(role) || (role === "super_admin" && roles.includes("admin"));
+  if (!allowed) redirect("/dashboard");
   return user;
 }

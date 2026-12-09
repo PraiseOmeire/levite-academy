@@ -1,7 +1,9 @@
+import { adminHref } from "@/lib/admin-path";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/session";
 import { fillPeriods, getAdminStats } from "@/lib/data/admin";
+import { ROLE_LABELS, isAdminRole, type Role } from "@/lib/domain/constants";
 import { formatAdminDate } from "./format";
 
 export const metadata = { title: "Admin overview" };
@@ -81,7 +83,7 @@ function ColumnChart({ title, data }: { title: string; data: { label: string; co
 
 async function Overview() {
   const me = await requireRole("instructor", "admin");
-  const isAdmin = me.role === "admin";
+  const isAdmin = isAdminRole(me.role);
 
   return (
     <>
@@ -98,7 +100,7 @@ async function Overview() {
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <dt className="text-zinc-500">Role</dt>
-          <dd className="font-medium capitalize">{me.role}</dd>
+          <dd className="font-medium">{ROLE_LABELS[me.role as Role] ?? me.role}</dd>
           <dt className="text-zinc-500">WhatsApp</dt>
           <dd>{me.whatsappNumber ?? "—"}</dd>
           <dt className="text-zinc-500">Member since</dt>
@@ -119,14 +121,14 @@ async function AdminStats() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile label="Students" value={stats.students.total} hint="All registered students" href="/admin/students" />
+        <StatTile label="Students" value={stats.students.total} hint="All registered students" href={adminHref("/students")} />
         <StatTile label="New this week" value={stats.students.thisWeek} hint="Last 7 days" />
         <StatTile label="New this month" value={stats.students.thisMonth} hint="Last 30 days" />
         <StatTile
           label="Active subscriptions"
           value={stats.enrollments.active}
           hint={`${stats.enrollments.pending} awaiting payment · ${stats.enrollments.expired} expired`}
-          href="/admin/students?status=active"
+          href={adminHref("/students?status=active")}
         />
       </div>
 
@@ -142,7 +144,7 @@ async function AdminStats() {
             const max = Math.max(1, ...stats.byInstrument.map((r) => r.count));
             return stats.byInstrument.map((r) => (
               <li key={r.instrument} className="grid grid-cols-[6rem_1fr_2rem] items-center gap-3 text-sm">
-                <Link href={`/admin/students?instrument=${r.instrument.toLowerCase()}`} className="hover:underline">
+                <Link href={adminHref(`/students?instrument=${r.instrument.toLowerCase()}`)} className="hover:underline">
                   {r.instrument}
                 </Link>
                 <div className="h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-900">

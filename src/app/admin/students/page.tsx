@@ -1,3 +1,4 @@
+import { adminHref } from "@/lib/admin-path";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/session";
@@ -12,6 +13,7 @@ import {
   type StudentFilters,
 } from "@/lib/data/admin";
 import { getCatalogue } from "@/lib/data/catalogue";
+import { ROLE_LABELS, type Role } from "@/lib/domain/constants";
 import { formatAdminDate } from "../format";
 
 export const metadata = { title: "Students" };
@@ -49,7 +51,7 @@ function hrefFor(filters: StudentFilters, page: number) {
   }
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
-  return qs ? `/admin/students?${qs}` : "/admin/students";
+  return qs ? adminHref(`/students?${qs}`) : adminHref("/students");
 }
 
 const control =
@@ -177,7 +179,7 @@ async function StudentsTable({ filters }: { filters: StudentFilters }) {
             Apply filters
           </button>
           {hasFilters && (
-            <Link href="/admin/students" className="text-sm underline">
+            <Link href={adminHref("/students")} className="text-sm underline">
               Clear filters
             </Link>
           )}
@@ -207,12 +209,12 @@ async function StudentsTable({ filters }: { filters: StudentFilters }) {
               {result.rows.map((s) => (
                 <tr key={s.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/60">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/students/${s.id}`} className="font-medium hover:underline">
+                    <Link href={adminHref(`/students/${s.id}`)} className="font-medium hover:underline">
                       {s.name}
                     </Link>
                     {s.role !== "student" && (
-                      <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-800 capitalize dark:bg-brand-950 dark:text-brand-200">
-                        {s.role}
+                      <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-800 dark:bg-brand-950 dark:text-brand-200">
+                        {ROLE_LABELS[s.role as Role] ?? s.role}
                       </span>
                     )}
                     <div className="text-xs text-zinc-500">{s.email}</div>

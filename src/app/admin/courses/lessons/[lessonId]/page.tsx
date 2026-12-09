@@ -1,3 +1,4 @@
+import { adminHref } from "@/lib/admin-path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -26,7 +27,7 @@ async function Editor({ lessonId }: { lessonId: string }) {
   const detail = await getLessonDetail(lessonId);
   if (!detail) notFound();
   const { lesson, module, instrument, level } = detail;
-  const courseHref = `/admin/courses/${instrument.slug}/${level.slug}`;
+  const courseHref = adminHref(`/courses/${instrument.slug}/${level.slug}`);
 
   return (
     <>

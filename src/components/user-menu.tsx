@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
+import { adminHref } from "@/lib/admin-path";
 import { getSession } from "@/lib/auth/session";
+import { isStaffRole } from "@/lib/domain/constants";
 
 /** Reads the session: render inside <Suspense>. */
 export async function UserMenu() {
@@ -13,12 +15,12 @@ export async function UserMenu() {
     );
   }
   const { user } = session;
-  const isStaff = user.role === "admin" || user.role === "instructor";
+  const isStaff = isStaffRole(user.role);
 
   return (
     <div className="flex items-center gap-4 text-sm">
       {isStaff && (
-        <Link href="/admin" className="font-medium">
+        <Link href={adminHref()} className="font-medium">
           Admin
         </Link>
       )}

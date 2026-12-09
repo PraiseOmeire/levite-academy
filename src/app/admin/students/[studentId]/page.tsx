@@ -1,12 +1,14 @@
+import { adminHref } from "@/lib/admin-path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { isOwnerAdminEmail } from "@/lib/auth/admins";
 import { requireRole } from "@/lib/auth/session";
 import { STATUS_LABELS, getStudentDetail } from "@/lib/data/admin";
-import { plannedLessonCount } from "@/lib/domain/constants";
+import { ROLE_LABELS, assignableRoles, isAdminRole, plannedLessonCount, type Role } from "@/lib/domain/constants";
+import { ActionButton } from "../../courses/course-controls";
 import { formatAdminDate, formatBirthDate } from "../../format";
-import { changeRole } from "../actions";
+import { changeRole, deleteStudent } from "../actions";
 import { RoleForm } from "./role-form";
 
 export const metadata = { title: "Student details" };
@@ -14,7 +16,7 @@ export const metadata = { title: "Student details" };
 export default function StudentPage(props: PageProps<"/admin/students/[studentId]">) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
-      <Link href="/admin/students" className="text-sm text-zinc-500 hover:underline">
+      <Link href={adminHref("/students")} className="text-sm text-zinc-500 hover:underline">
         ← All students
       </Link>
       <Suspense fallback={<p className="mt-6 text-sm text-zinc-500">Loading…</p>}>
@@ -53,19 +55,22 @@ async function StudentDetail({ studentId }: { studentId: string }) {
   const { user, profile, age, enrollments } = detail;
 
   const isMe = user.id === me.id;
-  const ownerAdmin = isOwnerAdminEmail(user.email);
+  const iAmSuper = me.role === "super_admin";
   const roleLocked = isMe
     ? "This is your own account, so you can't change its role."
-    : ownerAdmin
-      ? "Owner admin (set in ADMIN_EMAILS), so it always stays an admin."
-      : undefined;
+    : user.role === "super_admin" || isOwnerAdminEmail(user.email)
+      ? "Super admins can't be changed here (owners are set in ADMIN_EMAILS)."
+      : isAdminRole(user.role) && !iAmSuper
+        ? "Only a super admin can change an admin's role."
+        : undefined;
+  const canDelete = iAmSuper && !isMe && user.role === "student";
 
   return (
     <>
       <div className="mt-3 mb-8 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{user.name}</h1>
-        <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-medium text-brand-800 capitalize dark:bg-brand-950 dark:text-brand-200">
-          {user.role}
+        <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-medium text-brand-800 dark:bg-brand-950 dark:text-brand-200">
+          {ROLE_LABELS[user.role as Role] ?? user.role}
         </span>
       </div>
 
@@ -144,9 +149,35 @@ async function StudentDetail({ studentId }: { studentId: string }) {
 
         <div className="md:col-span-2">
           <Card title="Account type">
-            <RoleForm action={changeRole.bind(null, user.id)} currentRole={user.role} disabledReason={roleLocked} />
+            <RoleForm
+              action={changeRole.bind(null, user.id)}
+              currentRole={user.role}
+              options={assignableRoles(me.role)}
+              disabledReason={roleLocked}
+            />
           </Card>
         </div>
+
+        {canDelete && (
+          <div className="md:col-span-2">
+            <section className="rounded-2xl border border-red-200 p-5 dark:border-red-900">
+              <h2 className="mb-1 text-sm font-semibold tracking-wide text-red-700 uppercase dark:text-red-400">
+                Danger zone
+              </h2>
+              <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+                Permanently deletes this student&apos;s account, profile, courses and progress. This can&apos;t be undone.
+              </p>
+              <ActionButton
+                action={deleteStudent.bind(null, user.id)}
+                label={`Delete ${user.name}`}
+                danger
+                confirmText={`Permanently delete ${user.name} (${user.email}) and all their data? This can't be undone.`}
+              >
+                Delete student
+              </ActionButton>
+            </section>
+          </div>
+        )}
       </div>
     </>
   );

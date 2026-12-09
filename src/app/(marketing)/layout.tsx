@@ -5,7 +5,8 @@ import { MenuIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { RevealObserver, ScrollHeader } from "@/components/motion";
 import { getSession } from "@/lib/auth/session";
-import { ACADEMY_NAME } from "@/lib/domain/constants";
+import { ACADEMY_NAME, isStaffRole } from "@/lib/domain/constants";
+import { adminHref } from "@/lib/admin-path";
 import { CONTACT } from "./_content";
 
 const NAV = [
@@ -30,7 +31,7 @@ const primaryButton =
 async function HeaderActions({ variant }: { variant: Variant }) {
   const session = await getSession();
   if (!session) return <GuestActions variant={variant} />;
-  const staff = session.user.role === "admin" || session.user.role === "instructor";
+  const staff = isStaffRole(session.user.role);
   return (
     <>
       <form action={logout}>
@@ -38,7 +39,7 @@ async function HeaderActions({ variant }: { variant: Variant }) {
           Log out
         </button>
       </form>
-      <Link href={staff ? "/admin" : "/dashboard"} className={primaryButton}>
+      <Link href={staff ? adminHref() : "/dashboard"} className={primaryButton}>
         {staff ? "Admin" : "My dashboard"}
       </Link>
     </>

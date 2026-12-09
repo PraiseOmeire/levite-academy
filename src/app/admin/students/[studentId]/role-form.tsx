@@ -2,32 +2,46 @@
 
 import { useActionState } from "react";
 import type { FormState } from "@/components/ui/form";
+import { ROLE_LABELS, type Role } from "@/lib/domain/constants";
 
-const ROLE_HELP = {
+const ROLE_HELP: Record<Role, string> = {
   student: "Can study and see their own dashboard.",
   instructor: "Can open the admin area to review assignments.",
-  admin: "Full access, including students' details and changing roles.",
-} as const;
+  admin: "The whole admin dashboard, but can't add or remove admins.",
+  super_admin: "Everything, including managing admins and deleting students.",
+};
 
 export function RoleForm({
   action,
   currentRole,
+  options,
   disabledReason,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   currentRole: string;
+  /** The roles this admin is allowed to give. */
+  options: Role[];
   disabledReason?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {} as FormState);
+  // Always show the person's current role, even if this admin can't assign it.
+  const shown = options.includes(currentRole as Role) ? options : [...options, currentRole as Role];
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <fieldset disabled={Boolean(disabledReason) || pending} className="flex flex-col gap-2">
-        {(Object.keys(ROLE_HELP) as (keyof typeof ROLE_HELP)[]).map((r) => (
+        {shown.map((r) => (
           <label key={r} className="flex items-start gap-2 text-sm">
-            <input type="radio" name="role" value={r} defaultChecked={currentRole === r} className="mt-1" />
+            <input
+              type="radio"
+              name="role"
+              value={r}
+              defaultChecked={currentRole === r}
+              disabled={!options.includes(r)}
+              className="mt-1"
+            />
             <span>
-              <span className="font-medium capitalize">{r}</span>
+              <span className="font-medium">{ROLE_LABELS[r] ?? r}</span>
               <span className="block text-zinc-500">{ROLE_HELP[r]}</span>
             </span>
           </label>

@@ -74,5 +74,29 @@ export function durationLabel(durationMonths: number): string {
   return `about ${durationMonths} month${durationMonths === 1 ? "" : "s"}`;
 }
 
-export const ROLES = ["student", "instructor", "admin"] as const;
+/**
+ * student     – studies
+ * instructor  – staff area, reviews assignments
+ * admin       – the whole admin dashboard, but can't add or remove admins
+ * super_admin – everything, including managing admins and deleting students
+ *               (owners listed in ADMIN_EMAILS become super admins automatically)
+ */
+export const ROLES = ["student", "instructor", "admin", "super_admin"] as const;
 export type Role = (typeof ROLES)[number];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  student: "Student",
+  instructor: "Instructor",
+  admin: "Admin",
+  super_admin: "Super admin",
+};
+
+/** Admin or super admin. */
+export const isAdminRole = (role: string | null | undefined) => role === "admin" || role === "super_admin";
+/** Anyone allowed into the staff area. */
+export const isStaffRole = (role: string | null | undefined) => isAdminRole(role) || role === "instructor";
+
+/** Roles a staff member may hand out: only super admins create admins. */
+export function assignableRoles(myRole: string | null | undefined): Role[] {
+  return myRole === "super_admin" ? ["student", "instructor", "admin"] : ["student", "instructor"];
+}

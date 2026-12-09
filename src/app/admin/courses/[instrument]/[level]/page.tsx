@@ -1,3 +1,4 @@
+import { adminHref } from "@/lib/admin-path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -19,7 +20,7 @@ export const metadata = { title: "Course outline" };
 export default function CourseOutlinePage(props: PageProps<"/admin/courses/[instrument]/[level]">) {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
-      <Link href="/admin/courses" className="text-sm text-zinc-500 hover:underline">
+      <Link href={adminHref("/courses")} className="text-sm text-zinc-500 hover:underline">
         ← All courses
       </Link>
       <Suspense fallback={<p className="mt-6 text-sm text-zinc-500">Loading…</p>}>
@@ -91,7 +92,7 @@ async function Outline({ instrumentSlug, levelSlug }: { instrumentSlug: string; 
                 return (
                   <li key={l.id} className="flex items-center gap-2 px-4 py-2.5">
                     <span className="w-8 text-xs text-zinc-500">{lessonNumber}.</span>
-                    <Link href={`/admin/courses/lessons/${l.id}`} className="flex-1 text-sm hover:underline">
+                    <Link href={adminHref(`/courses/lessons/${l.id}`)} className="flex-1 text-sm hover:underline">
                       {l.title}
                     </Link>
                     {!l.hasVideo && <span className="text-xs text-zinc-500">No video</span>}

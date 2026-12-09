@@ -18,11 +18,17 @@ Online music school: monthly subscriptions per instrument, video lessons, and in
    DATABASE_URL=postgresql://...        # Neon connection string (pooled)
    BETTER_AUTH_SECRET=...               # any long random string
    BETTER_AUTH_URL=http://localhost:3000
-   ADMIN_EMAILS=you@example.com         # owner admins (comma-separated)
+   ADMIN_EMAILS=you@example.com         # owners → super admins (comma-separated)
+   ADMIN_PATH=backstage-xxxxxxxx        # secret address of the admin area
    ```
 
-   Anyone who signs up or logs in with an `ADMIN_EMAILS` address becomes an admin automatically.
-   Everyone else signs up as a student; admins can change roles under **Admin → Students → (person) → Account type**.
+   **Roles:** student · instructor · admin · super admin. Anyone who signs up or logs in with an
+   `ADMIN_EMAILS` address becomes a **super admin**. Everyone else signs up as a student; a super admin
+   adds staff under **Admins** (the person must have signed up first) and can delete students.
+   Admins see the whole dashboard but can't add or remove admins.
+
+   **Admin address:** the admin area is at `/<ADMIN_PATH>`. `/admin` and the secret address return a
+   plain 404 to anyone who isn't staff (including signed-out visitors). Without `ADMIN_PATH` it falls back to `/admin`.
 
 3. Create the database tables and seed instruments, levels and genres:
 

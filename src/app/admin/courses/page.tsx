@@ -1,3 +1,4 @@
+import { adminHref } from "@/lib/admin-path";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/session";
@@ -37,7 +38,7 @@ async function Overview() {
               return (
                 <Link
                   key={l.id}
-                  href={`/admin/courses/${i.slug}/${l.slug}`}
+                  href={adminHref(`/courses/${i.slug}/${l.slug}`)}
                   className="rounded-xl border border-zinc-200 p-4 hover:border-brand-500 dark:border-zinc-800"
                 >
                   <p className="font-medium">{l.name}</p>

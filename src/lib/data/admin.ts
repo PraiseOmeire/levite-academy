@@ -44,7 +44,8 @@ const ageExpr = sql<number>`date_part('year', age(${profile.dateOfBirth}))`;
 
 function whereFor(f: StudentFilters): SQL | undefined {
   const conditions: (SQL | undefined)[] = [];
-  if (f.role !== "all") conditions.push(eq(user.role, f.role));
+  if (f.role === "admin") conditions.push(inArray(user.role, ["admin", "super_admin"]));
+  else if (f.role !== "all") conditions.push(eq(user.role, f.role));
   if (f.q) {
     const like = `%${f.q.replace(/[%_]/g, "\\$&")}%`;
     conditions.push(or(ilike(user.name, like), ilike(user.email, like), ilike(user.whatsappNumber, like)));
@@ -135,6 +136,15 @@ export async function listStudents(f: StudentFilters) {
       enrollments: enrollments.filter((e) => e.userId === r.id),
     })),
   };
+}
+
+/** Everyone with staff access (super admins, admins, instructors). */
+export async function listStaff() {
+  return db
+    .select({ id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt })
+    .from(user)
+    .where(inArray(user.role, ["super_admin", "admin", "instructor"]))
+    .orderBy(sql`case ${user.role} when 'super_admin' then 0 when 'admin' then 1 else 2 end`, asc(user.name));
 }
 
 /** Countries students have entered, for the filter dropdown. */

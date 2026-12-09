@@ -1,5 +1,6 @@
 "use server";
 
+import { adminHref } from "@/lib/admin-path";
 import { and, asc, eq, max } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
@@ -106,7 +107,7 @@ export async function createLesson(moduleId: string, _prev: FormState, formData:
     db.insert(lesson).values({ id, moduleId, title: title.data, sortOrder: (value ?? -1) + 1 }),
     db.insert(assignment).values({ lessonId: id }),
   ]);
-  redirect(`/admin/courses/lessons/${id}`);
+  redirect(adminHref(`/courses/lessons/${id}`));
 }
 
 export async function moveLesson(lessonId: string, direction: "up" | "down") {
@@ -161,7 +162,7 @@ export async function updateLesson(lessonId: string, _prev: FormState, formData:
 export async function deleteLesson(lessonId: string) {
   await requireAdmin();
   const existing = await getLessonDetail(lessonId);
-  if (!existing) redirect("/admin/courses");
+  if (!existing) redirect(adminHref("/courses"));
   await db.delete(lesson).where(eq(lesson.id, lessonId));
-  redirect(`/admin/courses/${existing.instrument.slug}/${existing.level.slug}`);
+  redirect(adminHref(`/courses/${existing.instrument.slug}/${existing.level.slug}`));
 }
