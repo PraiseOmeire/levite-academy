@@ -39,7 +39,7 @@ export const INSTRUMENTS = [
     slug: "piano",
     name: "Piano",
     blurb: "Build a strong foundation in melody, harmony and reading music.",
-    image: { src: unsplash("photo-1742134517749-5f8f074b52d5"), alt: "A pianist in a yellow jacket playing a grand piano" },
+    image: { src: unsplash("photo-1690642379127-f97e385406f2"), alt: "Hands playing the keys of a grand piano" },
   },
   {
     slug: "guitar",
@@ -51,19 +51,19 @@ export const INSTRUMENTS = [
     slug: "saxophone",
     name: "Saxophone",
     blurb: "Breath control, tone and the soulful sound of the sax.",
-    image: { src: unsplash("photo-1575425050048-cc8fa7c193b2"), alt: "A saxophonist in a white shirt and braces playing outdoors" },
+    image: { src: unsplash("photo-1615841192148-e87cc3fad736"), alt: "Hands with rings playing a gold saxophone" },
   },
   {
     slug: "trumpet",
     name: "Trumpet",
     blurb: "Develop your embouchure, range and bright, confident tone.",
-    image: { src: unsplash("photo-1521073693667-45e659e3ad27"), alt: "A trumpet player in a brown hat" },
+    image: { src: unsplash("photo-1698912237019-3a2b25399dec"), alt: "Hands pressing the valves of a trumpet" },
   },
   {
     slug: "violin",
     name: "Violin",
     blurb: "Posture, bowing and intonation, taught step by step.",
-    image: { src: unsplash("photo-1553892513-53c40bbcba93"), alt: "A young woman playing the violin outdoors" },
+    image: { src: unsplash("photo-1709531077918-203bdc1028f2"), alt: "A young violinist drawing the bow across the strings" },
   },
 ] as const;
 

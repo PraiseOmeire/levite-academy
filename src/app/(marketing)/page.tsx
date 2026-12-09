@@ -98,7 +98,7 @@ export default function HomePage() {
               </Link>
             </div>
             <ul className="enter mt-12 flex flex-wrap gap-x-8 gap-y-3 text-sm text-cream-100/70" style={d(0.7)}>
-              {["Five instruments", "Feedback within 48 hours", "Every age welcome"].map((t) => (
+              {["From first note to encore", "Practise, play, perform", "Every age welcome"].map((t) => (
                 <li key={t} className="flex items-center gap-2.5">
                   <span className="h-1.5 w-1.5 rotate-45 bg-accent-300" />
                   {t}
